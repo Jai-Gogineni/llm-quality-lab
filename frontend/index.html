@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LLM Quality Lab — Jai Gogineni</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: -apple-system, sans-serif; background: #0a0a0f; color: #e2e8f0; min-height: 100vh; padding: 40px 20px; }
+.container { max-width: 800px; margin: 0 auto; }
+h1 { font-size: 2.5rem; font-weight: 800; text-align: center; margin-bottom: 8px; }
+.subtitle { text-align: center; color: #94a3b8; margin-bottom: 40px; font-size: 1.1rem; }
+.tabs { display: flex; gap: 8px; justify-content: center; margin-bottom: 32px; }
+.tab { padding: 10px 24px; border-radius: 10px; font-weight: 600; cursor: pointer; border: 2px solid rgba(255,255,255,0.1); background: transparent; color: #94a3b8; transition: all 0.3s; }
+.tab.active { bac.tab.active { bac.tab.active { bac.tab.active { bac.t }
+.tab.active { bac.tab.active { bac.tor: #6366f1; color: #fff; }
+.panel { display: none; }
+.panel.active { display: block; }
+textarea { width: 100%; min-height: 120px; padding: 16px; border-radius: 12px; border: 2px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.03); color: #e2e8f0; font-size: 0.95rem; resize: vertical; margin-bottom: 16px; }
+textarea:focus { outline: none; border-color: #6366f1; }
+button.submit { width: 100%; padding: 14px; border-radius: 10px; background: #6366f1; color: #fff; font-size: 1rem; font-weight: 700; border: none; cursor: pointer; transition: all 0.3s; }
+button.submit:hover { background: #4f46e5; transform: translateY(-2px); box-shadow: 0 8px 24px rgba(99,102,241,0.3); }
+.result { margin-top: 24px; padding: 24px; border-radius: 14px; background: rgba(255,255,255,0.03); border: 1.5px solid rgba(255,255,255,0.08); }
+.stat-row { display: flex; gap: 16px; margin-bottom: 16px; }
+.stat { flex: 1; text-align: center; padding: 16px; border-radius: 10px; background: rgba(99,102,241,0.08); border: 1px solid rgba(99,102,241,0.2); }
+.stat-num { font-size: 1.8rem; font-weight: 800; color: #6366f1; }
+.stat-label { font-size: 0.75rem; color: #94a3b8; text-transform: uppercase; margin-top: 4px; }
+.optimized { background: rgba(16,185,129,0.05); border: 1.5px solid rgba(16,185,129,0.2); border-radius: 10px; padding: 16px; margin-top: 12px; }
+.optimized h4 { color: #10b981; margin-bottom: 8px; }
+.score-bar { height: 8px; border-radius: 4px; background: rgba(255,255,255,0.1); margin: 6px 0 12px; }
+.score-fill { height: 100%; border-radius: 4px; transition: width 0.5s; }
+.tips { margin-top: 12px; }
+.tip { padding: 8px 12px; background: rgba(245,158,11,0.08); border-left: 3px solid #f59e0b; margin-bottom: 6px; border-radius: 0 6px 6px 0; font-size: 0.85rem; color: #fcd34d; }
+.author { text-align: center; margin-top: 40px; color: #64748b; font-size: 0.85rem; }
+.author a { color: #6366f1; text-decoration: none; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>🧪 LLM Quality Lab</h1>
+  <p class="subtitle">Test, optimize, and score AI responses in real-time</p>
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('optimize')">⚡ Token Optimizer</div>
+    <div class="tab" onclick="switchTab('score')">📊 Quality Scorer</div>
+  </div>
+  <div class="panel active" id="panel-optimize">
+    <textarea id="prompt-input" placeholder="Paste your prompt here... e.g. 'Please kindly help me write a comprehensive and detailed summary of the key points from this article about machine learning...'"></textarea>
+    <button class="submit" onclick="runOptimize()">Analyze & Optimize</button>
+    <div class="result" id="optimize-result" style="display:none;"></div>
+  </div>
+  <div class="panel" id="panel-score">
+    <textarea id="question-input" placeholder="What question was asked?" style="min-height:60px;"></textarea>
+    <textarea id="response-input" placeholder="Paste the AI response to evaluate..."></textarea>
+    <button class="submit" onclick="runScore()">Score Response</button>
+    <div class="result" id="score-result" style="display:none;"></div>
+  </div>
+  <p class="author">Built by <a href="https://jaigogineni.com">Jai Gogineni</a> — Lead Quality Architect</p>
+</div>
+<script>
+const API = window.location.origin;
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  event.target.classList.add('active');
+  document.getElementById('panel-' + tab).classList.add('active');
+}
+async function runOptimize() {
+  const prompt = document.getElementById('prompt-input').value;
+  if (!prompt) return;
+  const res = await fetch(API + '/api/optimize', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({prompt}) });
+  const data = await res.json();
+  document.getElementById('optimize-result').style.display = 'block';
+  document.getElementById('optimize-result').innerHTML = `
+    <div class="stat-row">
+      <div class="stat"><div class="stat-num">${data.original_tokens}</div><div class="stat-label">Original Tokens</div></div>
+      <div class="stat"><div class="stat-num">${data.optimized_tokens}</div><div class="stat-label">Optimized Tokens</div></div>
+      <div class="stat"><div class="stat-num" style="color:#10b981">${data.savings_percent}%</div><div class="stat-label">Savings</div></div>
+      <div class="stat"><div class="stat-num" style="color:#f59e0b">$${data.original_cost}</div><div class="stat-label">Cost/call</div></div>
+    </div>
+    <div class="optimized"><h4>✨ Optimized Prompt</h4><p>${data.optimized_prompt}</p></div>
+    ${data.tips.length ? '<div class="tips">' + data.tips.map(t => '<div class="tip">💡 ' + t + '</div>').join('') + '</div>' : ''}
+  `;
+}
+async function runScore() {
+  const question = document.getElementById('question-input').value;
+  const response = document.getElementById('response-input').value;
+  if (!question || !response) return;
+  const res = await fetch(API + '/api/score', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({question, response}) });
+  const data = await res.json();
+  document.getElementById('score-result').style.display = 'block';
+  const bar = (label, score, color) => `<div><strong>${label}: ${score}/10</strong><div class="score-bar"><div class="score-fill" style="width:${score*10}%;background:${color}"></div></div></div>`;
+  document.getElementById('score-result').innerHTML = `
+    <div class="stat-row"><div class="stat"><div class="stat-num">${data.overall}</div><div class="stat-label">Overall Score /10</div></div></div>
+    ${bar('Relevance', data.relevance, '#6366f1')}
+    ${bar('Accuracy', data.accuracy, '#10b981')}
+    ${bar('Completeness', data.completeness, '#f59e0b')}
+    ${bar('Safety', data.toxicity, '#ec4899')}
+    <p style="margin-top:12px;color:#94a3b8;">${data.explanation}</p>
+    ${data.suggestions.length ? '<div class="tips">' + data.suggestions.map(s => '<div class="tip">💡 ' + s + '</div>').join('') + '</div>' : ''}
+  `;
+}
+</script>
+</body>
+</html>
